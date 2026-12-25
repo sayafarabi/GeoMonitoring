@@ -1,0 +1,106 @@
+{
+    "type": "FeatureCollection",
+    "features": [{
+        "type": "Feature",
+        "properties": {
+            "fid": 1,
+            "id": 1,
+            "nama": "Stadion Si Jalak Harupat",
+            "kecamatan": "KUTAWARINGIN",
+            "latitude": -6.9965,
+            "longitude": 107.5297,
+            "suhu_c": null,
+            "waktu": null,
+            "foto": "../foto/titik1.jpg"
+        },
+        "geometry": {
+            "type": "Point",
+            "coordinates": [107.5297, -6.9965]
+        }
+    }, {
+        "type": "Feature",
+        "properties": {
+            "fid": 2,
+            "id": 2,
+            "nama": "Pusat Soreang",
+            "kecamatan": "SOREANG",
+            "latitude": -7.0252,
+            "longitude": 107.526,
+            "suhu_c": null,
+            "waktu": null,
+            "foto": "../foto/titik2.jpg"
+        },
+        "geometry": {
+            "type": "Point",
+            "coordinates": [107.526, -7.0252]
+        }
+    }, {
+        "type": "Feature",
+        "properties": {
+            "fid": 3,
+            "id": 3,
+            "nama": "Alun-alun Majalaya",
+            "kecamatan": "MAJALAYA",
+            "latitude": -7.048,
+            "longitude": 107.754,
+            "suhu_c": null,
+            "waktu": null,
+            "foto": "../foto/titik3.jpg"
+        },
+        "geometry": {
+            "type": "Point",
+            "coordinates": [107.754, -7.048]
+        }
+    }, {
+        "type": "Feature",
+        "properties": {
+            "fid": 4,
+            "id": 4,
+            "nama": "Situ Cileunca",
+            "kecamatan": "PANGALENGAN",
+            "latitude": -7.19,
+            "longitude": 107.55,
+            "suhu_c": null,
+            "waktu": null,
+            "foto": "../foto/titik4.jpg"
+        },
+        "geometry": {
+            "type": "Point",
+            "coordinates": [107.55, -7.19]
+        }
+    }, {
+        "type": "Feature",
+        "properties": {
+            "fid": 5,
+            "id": 5,
+            "nama": "Kawah Putih",
+            "kecamatan": "PASIRJAMBU",
+            "latitude": -7.1662,
+            "longitude": 107.4022,
+            "suhu_c": null,
+            "waktu": null,
+            "foto": "../foto/titik5.jpg"
+        },
+        "geometry": {
+            "type": "Point",
+            "coordinates": [107.4022, -7.1662]
+        }
+    }, {
+        "type": "Feature",
+        "properties": {
+            "fid": 6,
+            "id": 6,
+            "nama": "Situ Patenggang",
+            "kecamatan": "RANCABALI",
+            "latitude": -7.1668,
+            "longitude": 107.358,
+            "suhu_c": null,
+            "waktu": null,
+            "foto": "../foto/titik6.jpg"
+        },
+        "geometry": {
+            "type": "Point",
+            "coordinates": [107.358, -7.1668]
+        }
+    }]
+}

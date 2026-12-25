@@ -1,3 +1,13 @@
+// =====================================
+// THINGSPEAK CONFIGURATION
+// =====================================
+
+const THINGSPEAK_CHANNEL_ID = '3629358';
+const THINGSPEAK_READ_API_KEY = 'EMHI74OGY8GIB160';
+
+const THINGSPEAK_URL =
+    `https://api.thingspeak.com/channels/${THINGSPEAK_CHANNEL_ID}/feeds.json?api_key=${THINGSPEAK_READ_API_KEY}&results=60`;
+
 /* =====================================
    GEOMONITOR
    Kabupaten Bandung, Jawa Barat
@@ -54,15 +64,11 @@ const batasKabupaten = L.esri.featureLayer({
     }
 }).addTo(map);
 
-// ======================================
-// BATAS KECAMATAN KABUPATEN BANDUNG
-// Sumber: BNPB InaRISK
-// ======================================
 
 // ======================================
 // BATAS KECAMATAN KABUPATEN BANDUNG
 // ======================================
-
+const daftarLayerKecamatan = [];
 window.batasKecamatan = L.esri.featureLayer({
     url: 'https://gis.bnpb.go.id/server/rest/services/inarisk/batas_administrasi/MapServer/3',
 
@@ -81,6 +87,9 @@ window.batasKecamatan = L.esri.featureLayer({
 
     onEachFeature: function (feature, layer) {
         const namaKecamatan = feature.properties.WADMKC;
+
+        // Simpan layer kecamatan
+        daftarLayerKecamatan.push(layer);
 
         layer.bindPopup(`
             <div style="font-family: Arial; min-width: 160px;">
@@ -113,16 +122,15 @@ window.batasKecamatan = L.esri.featureLayer({
 }).addTo(map);
 
 
+
 // ======================================
 // LABEL KECAMATAN BERDASARKAN ZOOM
 // ======================================
 
 map.on('zoomend', function () {
-
     const zoomLevel = map.getZoom();
 
-    batasKecamatan.eachLayer(function (layer) {
-
+    daftarLayerKecamatan.forEach(function (layer) {
         if (!layer.getTooltip()) return;
 
         if (zoomLevel >= 12) {
@@ -130,10 +138,9 @@ map.on('zoomend', function () {
         } else {
             layer.closeTooltip();
         }
-
     });
-
 });
+
 
 
 // Kontrol untuk mengatur tampilan batas wilayah
@@ -235,61 +242,67 @@ legend.addTo(map);
 
 // 2. DATA TITIK PEMANTAUAN
 
-// Seluruh nilai suhu di bawah adalah simulasi.
+// Seluruh nilai suhu dan history di bawah adalah simulasi.
 
 const monitoringPoints = [{
-        name: 'Titik Pemantauan 1',
-        location: 'Soreang',
-        lat: -7.0242,
-        lng: 107.5187,
+        id: 1,
+        name: 'Stadion Si Jalak Harupat',
+        location: 'Kutawaringin',
+        lat: -6.9965,
+        lng: 107.5297,
         temperature: null,
-        photo: null,
+        photo: 'foto/titik1.jpg',
         history: [25, 26, 25.5, 27, 26.5, 28, 27]
     },
     {
-        name: 'Titik Pemantauan 2',
-        location: 'Ciwidey',
-        lat: -7.0825,
-        lng: 107.4600,
+        id: 2,
+        name: 'Pusat Soreang',
+        location: 'Soreang',
+        lat: -7.0252,
+        lng: 107.5260,
         temperature: null,
-        photo: null,
-        history: [20, 21, 20.5, 22, 21.5, 23, 22]
+        photo: 'foto/titik2.jpg',
+        history: [25, 26, 25.5, 27, 26.5, 28, 27]
     },
     {
-        name: 'Titik Pemantauan 3',
-        location: 'Baleendah',
-        lat: -7.0020,
-        lng: 107.6210,
+        id: 3,
+        name: 'Alun-alun Majalaya',
+        location: 'Majalaya',
+        lat: -7.0480,
+        lng: 107.7540,
         temperature: null,
-        photo: null,
+        photo: 'foto/titik3.jpg',
         history: [27, 28, 28.5, 29, 28, 30, 29]
     },
     {
-        name: 'Titik Pemantauan 4',
-        location: 'Dayeuhkolot',
-        lat: -6.9870,
-        lng: 107.6200,
-        temperature: null,
-        photo: null,
-        history: [26, 27, 27.5, 28, 29, 28.5, 30]
-    },
-    {
-        name: 'Titik Pemantauan 5',
+        id: 4,
+        name: 'Situ Cileunca',
         location: 'Pangalengan',
-        lat: -7.1800,
-        lng: 107.5750,
+        lat: -7.1900,
+        lng: 107.5500,
         temperature: null,
-        photo: null,
+        photo: 'foto/titik4.jpg',
         history: [18, 19, 18.5, 20, 19.5, 21, 20]
     },
     {
-        name: 'Titik Pemantauan 6',
-        location: 'Cicalengka',
-        lat: -6.9820,
-        lng: 107.8310,
+        id: 5,
+        name: 'Kawah Putih',
+        location: 'Pasirjambu',
+        lat: -7.1662,
+        lng: 107.4022,
         temperature: null,
-        photo: null,
-        history: [25, 26, 27, 26.5, 28, 27.5, 29]
+        photo: 'foto/titik5.jpg',
+        history: [20, 21, 20.5, 22, 21.5, 23, 22]
+    },
+    {
+        id: 6,
+        name: 'Situ Patenggang',
+        location: 'Rancabali',
+        lat: -7.1668,
+        lng: 107.3580,
+        temperature: null,
+        photo: 'foto/titik6.jpg',
+        history: [19, 20, 19.5, 21, 20.5, 22, 21]
     }
 ];
 
@@ -496,6 +509,70 @@ monitoringPoints.forEach((point, index) => {
 
 });
 
+// =====================================
+// UPDATE DATA SUHU THINGSPEAK
+// =====================================
+
+async function ambilDataThingSpeak() {
+    try {
+        const response = await fetch(THINGSPEAK_URL);
+
+        if (!response.ok) {
+            throw new Error(`HTTP Error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        const dataTerbaru = {};
+
+        data.feeds.forEach(feed => {
+            const id = Number(feed.field1);
+            const suhu = Number(feed.field2);
+
+            if (
+                id >= 1 &&
+                id <= 6 &&
+                feed.field2 !== null &&
+                feed.field2 !== "" &&
+                Number.isFinite(suhu)
+            ) {
+                dataTerbaru[id] = {
+                    suhu: suhu,
+                    waktu: feed.created_at
+                };
+            }
+        });
+
+        monitoringPoints.forEach(point => {
+            const dataPoint = dataTerbaru[point.id];
+
+            if (dataPoint && point.marker) {
+                point.temperature = dataPoint.suhu;
+
+                point.marker.setPopupContent(`
+                    <div style="font-family: Arial; min-width: 160px;">
+                        <h3 style="color: #176B4D;">
+                            ${point.name}
+                        </h3>
+                        <p><strong>Lokasi:</strong> ${point.location}</p>
+                        <p><strong>Koordinat:</strong></p>
+                        <p>${point.lat}, ${point.lng}</p>
+                        <p><strong>Suhu:</strong> ${dataPoint.suhu.toFixed(1)} °C</p>
+                        <small>Update: ${new Date(dataPoint.waktu).toLocaleString('id-ID')}</small>
+                    </div>
+                `);
+            }
+        });
+
+        console.log("Suhu berhasil diperbarui:", dataTerbaru);
+
+    } catch (error) {
+        console.error("Gagal mengambil data ThingSpeak:", error);
+    }
+}
+
+ambilDataThingSpeak();
+setInterval(ambilDataThingSpeak, 30000);
+
 
 // 9. FILTER TITIK PEMANTAUAN
 
@@ -534,3 +611,109 @@ map.fitBounds(monitoringBounds, {
 // 11. TAMPILKAN DATA AWAL
 
 showPointDetail(monitoringPoints[0]);
+
+/* =========================================
+   INTEGRASI DATA QGIS KE GEOMONITOR
+========================================= */
+
+// Menyimpan layer hasil QGIS
+const qgisLayerGroup = L.layerGroup().addTo(map);
+
+// Mengambil dan menampilkan data GeoJSON
+async function loadQGISData() {
+    try {
+        const [batasData, bufferData, titikData] = await Promise.all([
+            fetch('qgis-data/batas_kabupaten.geojson').then(res => {
+                if (!res.ok) throw new Error('Gagal memuat batas kabupaten');
+                return res.json();
+            }),
+            fetch('qgis-data/buffer_pemantauan.geojson').then(res => {
+                if (!res.ok) throw new Error('Gagal memuat buffer');
+                return res.json();
+            }),
+            fetch('qgis-data/titik_pemantauan.geojson').then(res => {
+                if (!res.ok) throw new Error('Gagal memuat titik pemantauan');
+                return res.json();
+            })
+        ]);
+
+        // 1. BATAS KABUPATEN
+        const batasQGIS = L.geoJSON(batasData, {
+            style: {
+                color: '#333333',
+                weight: 3,
+                fillOpacity: 0.02
+            }
+        });
+
+        batasQGIS.addTo(qgisLayerGroup);
+
+        // 2. AREA BUFFER
+        const bufferQGIS = L.geoJSON(bufferData, {
+            style: {
+                color: '#2563eb',
+                weight: 2,
+                fillColor: '#60a5fa',
+                fillOpacity: 0.15
+            },
+            onEachFeature: function (feature, layer) {
+                const p = feature.properties;
+
+                layer.bindPopup(`
+                    <strong>Area Buffer Pemantauan</strong><br>
+                    Lokasi: ${p.nama || '-'}<br>
+                    Kecamatan: ${p.kecamatan || '-'}
+                `);
+            }
+        });
+
+        bufferQGIS.addTo(qgisLayerGroup);
+
+        // 3. TITIK PEMANTAUAN
+        const titikQGIS = L.geoJSON(titikData, {
+            pointToLayer: function (feature, latlng) {
+                return L.circleMarker(latlng, {
+                    radius: 7,
+                    color: '#ffffff',
+                    weight: 2,
+                    fillColor: '#dc2626',
+                    fillOpacity: 1
+                });
+            },
+
+            onEachFeature: function (feature, layer) {
+                const p = feature.properties;
+
+                layer.bindPopup(`
+                    <strong>${p.nama || 'Titik Pemantauan'}</strong><br>
+                    Kecamatan: ${p.kecamatan || '-'}<br>
+                    Suhu: ${p.suhu_c ?? 'Belum tersedia'}<br>
+                    Waktu: ${p.waktu || 'Belum tersedia'}
+                `);
+            }
+        });
+
+        titikQGIS.addTo(qgisLayerGroup);
+
+        // Fokus ke batas wilayah Kabupaten Bandung
+        map.fitBounds(batasQGIS.getBounds(), {
+            padding: [40, 40],
+            maxZoom: 11
+        });
+
+        console.log('Data QGIS berhasil dimuat!');
+        console.log('Jumlah titik:', titikData.features.length);
+        console.log('Batas kabupaten:', batasQGIS.getBounds());
+        console.log('Buffer:', bufferQGIS.getLayers().length);
+        console.log('Titik:', titikQGIS.getLayers().length);
+
+    } catch (error) {
+        console.error('Gagal memuat data QGIS:', error);
+    }
+}
+
+// Jalankan integrasi
+loadQGISData();
+
+// Jalankan pengujian
+ambilDataThingSpeak();
