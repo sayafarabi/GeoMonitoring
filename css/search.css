@@ -1,0 +1,62 @@
+/* =====================================
+   GEOMONITOR - PENCARIAN KECAMATAN
+===================================== */
+
+.map-search {
+    background: #ffffff;
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.map-search label {
+    display: block;
+    color: #176B4D;
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.search-input-group {
+    display: flex;
+    gap: 10px;
+}
+
+.search-input-group input {
+    flex: 1;
+    min-width: 0;
+    padding: 11px 13px;
+    border: 1px solid #DCE4DD;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+}
+
+.search-input-group input:focus {
+    border-color: #176B4D;
+}
+
+.search-input-group button {
+    background: #176B4D;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 0 20px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.search-input-group button:hover {
+    background: #0E3B2C;
+}
+
+@media (max-width: 500px) {
+    .search-input-group {
+        flex-direction: column;
+    }
+
+    .search-input-group button {
+        padding: 12px;
+    }
+}
