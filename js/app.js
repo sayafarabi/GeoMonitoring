@@ -8,9 +8,22 @@
 window.map = L.map('map').setView([-7.0253, 107.5198], 11);
 const map = window.map;
 
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap'
-}).addTo(map);
+// SATELLITE MAP - ESRI WORLD IMAGERY
+L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Tiles &copy; Esri, Maxar, Earthstar Geographics',
+        maxZoom: 19
+    }
+).addTo(map);
+
+// LABEL NAMA WILAYAH DI ATAS CITRA SATELIT
+L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+        attribution: 'Labels &copy; Esri',
+        maxZoom: 19,
+        pane: 'overlayPane'
+    }
+).addTo(map);
 
 // =====================================
 // BATAS ADMINISTRASI KABUPATEN
@@ -310,7 +323,7 @@ const temperatureChart = new Chart(chartCanvas, {
             label: 'Suhu (°C)',
             data: monitoringPoints[0].history,
 
-            borderColor: '#176B4D',
+            borderColor: '#ffe9e9',
             backgroundColor: 'rgba(23, 107, 77, 0.10)',
 
             borderWidth: 3,
@@ -318,7 +331,7 @@ const temperatureChart = new Chart(chartCanvas, {
             tension: 0.4,
 
             pointRadius: 4,
-            pointBackgroundColor: '#176B4D',
+            pointBackgroundColor: '#9bafa8',
             pointHoverRadius: 7
         }]
     },
