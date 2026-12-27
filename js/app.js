@@ -2,6 +2,7 @@
 // THINGSPEAK CONFIGURATION
 // =====================================
 
+let temperatureHistory = {};
 const THINGSPEAK_CHANNEL_ID = '3629358';
 const THINGSPEAK_READ_API_KEY = 'EMHI74OGY8GIB160';
 
@@ -330,11 +331,11 @@ const temperatureChart = new Chart(chartCanvas, {
     type: 'line',
 
     data: {
-        labels: timeLabels,
+        labels: [],
 
         datasets: [{
             label: 'Suhu (°C)',
-            data: monitoringPoints[0].history,
+            data: [],
 
             borderColor: '#ffe9e9',
             backgroundColor: 'rgba(23, 107, 77, 0.10)',
@@ -407,15 +408,53 @@ function updateStatistics(point) {
 
 function updateTemperatureChart(point) {
 
-    temperatureChart.data.datasets[0].data = point.history;
+    const riwayat = temperatureHistory[point.id] || [];
 
+    // Urutkan data dari waktu terlama ke terbaru
+    const dataUrut = [...riwayat].sort(
+        (a, b) => new Date(a.waktu) - new Date(b.waktu)
+    );
+
+    const labels = dataUrut.map(item =>
+        new Date(item.waktu).toLocaleTimeString('id-ID', {
+            hour: '2-digit',
+            minute: '2-digit'
+        })
+    );
+
+    const suhu = dataUrut.map(item => item.suhu);
+
+    // Perbarui grafik
+    temperatureChart.data.labels = labels;
+    temperatureChart.data.datasets[0].data = suhu;
     temperatureChart.data.datasets[0].label =
-        'Suhu Simulasi - ' + point.location;
+        `Suhu - ${point.name}`;
 
     temperatureChart.update();
 
-    updateStatistics(point);
+    // Hitung statistik
+    const rataRata = suhu.length ?
+        suhu.reduce((total, nilai) => total + nilai, 0) / suhu.length :
+        null;
+
+    const tertinggi = suhu.length ?
+        Math.max(...suhu) :
+        null;
+
+    const terendah = suhu.length ?
+        Math.min(...suhu) :
+        null;
+
+    document.getElementById('stat-average').textContent =
+        rataRata !== null ? rataRata.toFixed(1) + ' °C' : '-- °C';
+
+    document.getElementById('stat-highest').textContent =
+        tertinggi !== null ? tertinggi.toFixed(1) + ' °C' : '-- °C';
+
+    document.getElementById('stat-lowest').textContent =
+        terendah !== null ? terendah.toFixed(1) + ' °C' : '-- °C';
 }
+
 
 
 // 7. MEMPERBARUI PANEL DETAIL
@@ -522,6 +561,30 @@ async function ambilDataThingSpeak() {
         }
 
         const data = await response.json();
+        temperatureHistory = {};
+
+        data.feeds.forEach(feed => {
+            const id = Number(feed.field1);
+            const suhu = Number(feed.field2);
+
+            if (
+                id >= 1 &&
+                id <= 6 &&
+                feed.field2 !== null &&
+                feed.field2 !== "" &&
+                Number.isFinite(suhu)
+            ) {
+                if (!temperatureHistory[id]) {
+                    temperatureHistory[id] = [];
+                }
+
+                temperatureHistory[id].push({
+                    suhu: suhu,
+                    waktu: feed.created_at
+                });
+            }
+        });
+
         const dataTerbaru = {};
 
         data.feeds.forEach(feed => {
@@ -563,12 +626,63 @@ async function ambilDataThingSpeak() {
             }
         });
 
+        updateOverviewStats(dataTerbaru);
+
         console.log("Suhu berhasil diperbarui:", dataTerbaru);
 
     } catch (error) {
         console.error("Gagal mengambil data ThingSpeak:", error);
     }
 }
+
+// =====================================
+// FUNGSI STATISTIK DASHBOARD
+// =====================================
+
+function updateOverviewStats(dataTerbaru) {
+
+    const daftarSuhu = monitoringPoints
+        .map(point => ({
+            nama: point.name,
+            suhu: dataTerbaru[point.id] ?.suhu
+        }))
+        .filter(item => Number.isFinite(item.suhu));
+
+    if (daftarSuhu.length === 0) return;
+
+    const totalSuhu = daftarSuhu.reduce(
+        (total, item) => total + item.suhu, 0
+    );
+
+    const rataRata = totalSuhu / daftarSuhu.length;
+
+    const tertinggi = daftarSuhu.reduce(
+        (a, b) => b.suhu > a.suhu ? b : a
+    );
+
+    const terendah = daftarSuhu.reduce(
+        (a, b) => b.suhu < a.suhu ? b : a
+    );
+
+    document.getElementById('overview-average').textContent =
+        rataRata.toFixed(1) + ' °C';
+
+    document.getElementById('overview-highest').textContent =
+        tertinggi.suhu.toFixed(1) + ' °C';
+
+    document.getElementById('overview-lowest').textContent =
+        terendah.suhu.toFixed(1) + ' °C';
+
+    document.getElementById('overview-highest-location').textContent =
+        tertinggi.nama;
+
+    document.getElementById('overview-lowest-location').textContent =
+        terendah.nama;
+}
+
+// =====================================
+// JALANKAN UPDATE OTOMATIS
+// =====================================
 
 ambilDataThingSpeak();
 setInterval(ambilDataThingSpeak, 30000);
@@ -715,5 +829,4 @@ async function loadQGISData() {
 // Jalankan integrasi
 loadQGISData();
 
-// Jalankan pengujian
-ambilDataThingSpeak();
+
